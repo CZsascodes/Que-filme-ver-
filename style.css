@@ -1,261 +1,520 @@
-body {
+
+* {
   margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --fundo: #111;
+  --fundo-card: #1c1c1c;
+  --vermelho: #e50914;
+  --texto: #fff;
+  --texto-secundario: #bbb;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
   font-family: Arial, sans-serif;
-  background-color: #111;
-  color: white;
+  background: var(--fundo);
+  color: var(--texto);
+  min-height: 100vh;
 }
 
-header {
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #ff777d;
+  outline-offset: 3px;
+}
+
+/* CABEÇALHO */
+
+.cabecalho {
+  background: #050505;
+  min-height: 75px;
+  padding: 15px 5%;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 5px;
-  background-color: rgb(0, 0, 0);
+  gap: 20px;
+  position: relative;
+  z-index: 20;
 }
 
-header h1 {
-  color: red;
-}
-
-nav a {
-  color: white;
-  margin-left: 15px;
+.logo {
+  color: var(--vermelho);
+  font-size: 27px;
+  font-weight: bold;
   text-decoration: none;
 }
 
-.banner {
-  background: url('bastardos\ inglorios.jpg') center/cover;
-  padding: 100px 20px;
-}
-
-.banner button {
-  padding: 10px 20px;
-  background: red;
-  border: none;
+.logo span {
   color: white;
-  cursor: pointer;
 }
 
-.categoria {
-  padding: 20px;
-}
-
-.filmes {
-  display: flex;
-  gap: 30px;
-}
-
-.filmes img {
-  width: 150px;
-  height: 220px;
-  object-fit: cover;
-  border-radius: 6px;
-
-  transition: transform 0.2s ease;
-}
-  .filmes img:hover {
-  transform: scale(1.2);
-}
-.carrossel-container {
+.menu-principal {
   display: flex;
   align-items: center;
-  position: relative;
-  border: 2px solid #e50914;
-  border-radius: 12px;
-  padding: 50px;
+  gap: 25px;
 }
 
-.filmes {
+.menu-principal a {
+  color: white;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.menu-principal a:hover {
+  color: var(--vermelho);
+}
+
+.menu-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid #555;
+  color: white;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 23px;
+}
+
+/* PESQUISA */
+
+.pesquisa-area {
+  text-align: center;
+  padding: 55px 20px 35px;
+  background: linear-gradient(180deg, #202020, #111);
+}
+
+.pesquisa-area h1 {
+  font-size: clamp(25px, 4vw, 38px);
+  margin-bottom: 10px;
+}
+
+.pesquisa-area p {
+  color: var(--texto-secundario);
+  margin-bottom: 22px;
+}
+
+.pesquisa-form {
   display: flex;
   gap: 10px;
-  overflow-x: auto;
-  scroll-behavior: smooth;
-  width: 80vw;
+  max-width: 700px;
+  margin: auto;
 }
 
-
-.filmes::-webkit-scrollbar {
-  display: none;
-}
-
-.seta {
-  background: rgba(0,0,0,0.6);
+.pesquisa-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border: 2px solid var(--vermelho);
+  border-radius: 8px;
+  background: #292929;
   color: white;
+  font-size: 16px;
+}
+
+.pesquisa-form button {
   border: none;
-  font-size: 30px;
+  border-radius: 8px;
+  padding: 0 25px;
+  background: var(--vermelho);
+  color: white;
+  font-weight: bold;
+}
+
+.pesquisa-form button:hover {
+  background: #b80710;
+}
+
+/* SEÇÕES */
+
+.categoria {
+  padding: 30px 5%;
+}
+
+.categoria h2 {
+  font-size: 24px;
+  margin-bottom: 18px;
+  border-left: 4px solid var(--vermelho);
+  padding-left: 12px;
+}
+
+.descricao-secao {
+  color: var(--texto-secundario);
+  margin: -5px 0 18px;
+  line-height: 1.5;
+}
+
+.carrossel-filmes {
+  display: flex;
+  gap: 18px;
+  overflow-x: auto;
+  padding: 10px 5px 20px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.carrossel-filmes::-webkit-scrollbar {
+  height: 7px;
+}
+
+.carrossel-filmes::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 10px;
+}
+
+.grade-filmes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 20px;
+}
+
+.filme-card {
+  width: 155px;
+  min-width: 155px;
+  background: var(--fundo-card);
+  border-radius: 9px;
+  overflow: hidden;
   cursor: pointer;
+  scroll-snap-align: start;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.grade-filmes .filme-card {
+  width: 100%;
+  min-width: 0;
+}
+
+.filme-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 18px #000;
+}
+
+.filme-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #292929;
+}
+
+.filme-info {
   padding: 10px;
 }
-.modal-content {
-  background: #1a1a1a;
-  padding: 20px;
-  width: 400px;
-  border-radius: 10px;
-  color: white;
-  display: flex;
-  gap: 20px;
-  align-items: flex-start;
+
+.filme-info h3 {
+  font-size: 15px;
+  line-height: 1.3;
+  margin-bottom: 7px;
 }
 
-.modal-img {
-  width: 120px;
-  height: auto;
-  object-fit: cover;
-  border-radius: 6px;
-} 
-.modal-texto {
-  max-width: 300px;
+.filme-info p {
+  font-size: 13px;
+  color: var(--texto-secundario);
 }
-.close {
-  position: absolute;
-  top: 10px;
-  right: 15px;
-  cursor: pointer;
-  font-size: 20px;
-}
-/* INTRO SIMPLES */
 
-.intro{
+.mensagem {
+  color: var(--texto-secundario);
+  padding: 15px 0;
+}
+
+/* MODAL */
+
+.modal {
+  display: none;
   position: fixed;
   inset: 0;
-  background: black;
-
-  display: flex;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.85);
   justify-content: center;
   align-items: center;
-
-  z-index: 9999;
-
-  animation: sumir 1s ease forwards;
-  animation-delay: 3s;
-}
-
-.intro h1{
-  color: #e50914;
-  font-size: 80px;
-  font-weight: bold;
-
-  animation: zoom 3s ease-out forwards;
-}
-
-@keyframes zoom{
-  0%{
-    transform: scale(0.2);
-    opacity: 0;
-  }
-  50%{
-    opacity: 1;
-  }
-  100%{
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes sumir{
-  to{
-    opacity: 0;
-    visibility: hidden;
-  }
-}.modal {
-  display: none;
-  position: fixed;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  background: rgba(0,0,0,0.8);
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-}
-.modal-content {
-  background: rgb(0, 0, 0);
-  color: rgb(255, 255, 255);
-  width: 95%;
-  max-width: 400px;
-  max-height: 90vh; /* NUNCA passa do tamanho da tela */
-  overflow-y: auto; /* AGORA DÁ PRA ABAIXAR COM O DEDO */
-  -webkit-overflow-scrolling: touch;
-  padding: 25px;
-  border-radius: 20px;
-  font-size: 22px;
-}
-.modal-content input {
-  padding: 10px;
-  border-radius: 6px;
-  border: none;
-}
-/* ===== PORT PARA CELULAR - NÃO MUDA NADA DO PC ===== */
-@media (max-width: 768px) {
-
-  /* deixa o dedo arrastar suave */
-  .carrossel-container {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .carrossel-container::-webkit-scrollbar { display: none; }
-
-  /* filmes continuam lado a lado igual PC, só que mais fácil de clicar */
-  .filmes, #ranking {
-    gap: 12px;
-    padding-bottom: 15px;
-  }
-
-  .filmes img, #ranking img {
-    width: 140px !important;
-    min-width: 140px;
-    height: 210px !important;
-  }
-
-  /* BOTÃO GIGANTE SÓ NO CELULAR PRA IDOSO */
-  button {
-    min-height: 58px !important;
-    font-size: 20px !important;
-    padding: 0 25px !important;
-  }
-
-  /* MODAL MAIS FÁCIL DE FECHAR NO CELULAR */
-  .modal-content {
-    width: 95% !important;
-    font-size: 22px !important;
-  }
-  .modal-content input {
-    height: 58px !important;
-    font-size: 20px !important;
-  }
-  .close {
-    font-size: 38px !important;
-    padding: 2px 14px !important;
-  }
-}
-/* Garante que o idoso consegue arrastar a janela */
-.modal {
-  padding: 10px;
-  align-items: flex-start;
+  padding: 20px;
   overflow-y: auto;
 }
 
-#modal-avaliacao {
+.modal.aberto {
   display: flex;
-  flex-direction: column;
+}
+
+.modal-content {
+  position: relative;
+  display: flex;
+  gap: 22px;
+  background: #1a1a1a;
+  border: 1px solid #444;
+  border-radius: 14px;
+  padding: 28px;
+  width: 100%;
+  max-width: 750px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-img {
+  width: 190px;
+  height: fit-content;
+  max-height: 290px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.modal-texto {
+  flex: 1;
+  min-width: 0;
+  padding-right: 25px;
+}
+
+.modal-texto h2 {
+  font-size: 25px;
+  margin-bottom: 7px;
+}
+
+.ano-filme {
+  color: var(--texto-secundario);
+  margin-bottom: 15px;
+}
+
+#sinopseFilme {
+  line-height: 1.6;
+  color: #ddd;
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  width: 45px;
+  height: 45px;
+  border: none;
+  border-radius: 50%;
+  background: #333;
+  color: white;
+  font-size: 32px;
+  line-height: 1;
+}
+
+.close:hover {
+  background: var(--vermelho);
+}
+
+.avaliacao-area {
+  margin-top: 25px;
+}
+
+.avaliacao-area h3 {
+  margin-bottom: 10px;
+}
+
+#nota-atual {
+  color: var(--texto-secundario);
+  margin-bottom: 12px;
+}
+
+.botoes-nota {
+  display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
-#modal-avaliacao textarea,
-#modal-avaliacao input {
-  font-size: 20px !important;
-  min-height: 55px;
-}
-/* EFEITO DE TRAVA - UM POR VEZ */
-.carrossel-container {
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
+.botoes-nota button {
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: #292929;
+  color: white;
+  font-size: 18px;
 }
 
-.filmes, #ranking {
-  scroll-snap-type: x mandatory;
+.botoes-nota button:hover {
+  border-color: var(--vermelho);
+  background: #3a2020;
 }
 
-.filmes img, #ranking img {
-  scroll-snap-align: start;
-  scroll-snap-stop: always; /* obriga parar de um em um */
+.botao-remover {
+  margin-top: 14px;
+  border: 1px solid var(--vermelho);
+  border-radius: 7px;
+  padding: 9px 12px;
+  background: transparent;
+  color: white;
+}
+
+.botao-remover:hover {
+  background: var(--vermelho);
+}
+
+/* RODAPÉ */
+
+footer {
+  text-align: center;
+  padding: 25px 15px;
+  background: #050505;
+  color: var(--texto-secundario);
+  margin-top: 30px;
+}
+
+/* ACESSIBILIDADE */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* TABLETS E CELULARES */
+
+@media (max-width: 768px) {
+  .cabecalho {
+    padding: 13px 5%;
+  }
+
+  .logo {
+    font-size: 22px;
+  }
+
+  .menu-toggle {
+    display: block;
+  }
+
+  .menu-principal {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: #080808;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    border-top: 1px solid #333;
+  }
+
+  .menu-principal.aberto {
+    display: flex;
+  }
+
+  .menu-principal a {
+    padding: 16px 5%;
+    border-bottom: 1px solid #222;
+  }
+
+  .pesquisa-area {
+    padding: 35px 15px 25px;
+  }
+
+  .categoria {
+    padding: 24px 15px;
+  }
+
+  .categoria h2 {
+    font-size: 21px;
+  }
+
+  .carrossel-filmes {
+    gap: 13px;
+  }
+
+  .filme-card {
+    width: 135px;
+    min-width: 135px;
+  }
+
+  .grade-filmes {
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 13px;
+  }
+
+  .modal-content {
+    gap: 15px;
+    padding: 22px 15px;
+  }
+
+  .modal-img {
+    width: 120px;
+  }
+
+  .modal-texto {
+    padding-right: 25px;
+  }
+
+  .modal-texto h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .pesquisa-form {
+    flex-direction: column;
+  }
+
+  .pesquisa-form button {
+    min-height: 45px;
+  }
+
+  .modal {
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  .modal-content {
+    flex-direction: column;
+    align-items: center;
+    max-height: 95vh;
+    padding: 55px 18px 20px;
+  }
+
+  .modal-img {
+    width: 145px;
+    max-height: 220px;
+  }
+
+  .modal-texto {
+    width: 100%;
+    padding: 0;
+  }
+
+  .modal-texto h2 {
+    text-align: center;
+  }
+
+  .botoes-nota {
+    justify-content: center;
+  }
+
+  .grade-filmes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* RESPEITA A PREFERÊNCIA POR MENOS ANIMAÇÕES */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
