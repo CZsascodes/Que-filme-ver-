@@ -1,234 +1,518 @@
-// 🔑 API TMDB
+
+// ==========================================
+// CONFIGURAÇÃO DA API TMDB
+// ==========================================
+
 const apiKey = "1453e467eb527f984e293ade2e4a7512";
+const enderecoAPI = "https://api.themoviedb.org/3";
+const enderecoImagens = "https://image.tmdb.org/t/p/w500";
 
-// ===================== CLASSE USER (convertida da Betinha) =====================
-class User {
-  constructor(nome, apelido, email, senha) {
-    this.nome = nome;
-    this.apelido = apelido;
-    this.email = email;
-    this.senhaConta = senha;
-    this.filmesAvaliados = {}; // { "Superbad": 3 }
-  }
+let filmeAtualDados = null;
 
-  static validarTexto(texto) {
-    if (!texto || texto.trim() === "") return "Campo vazio!";
-    if (!/^[a-zA-ZÀ-ÿ ]+$/.test(texto)) return "Use apenas letras!";
-    return null;
-  }
+// Gêneros da TMDB
+const generosFilmes = {
+  28: "Ação",
+  12: "Aventura",
+  16: "Animação",
+  35: "Comédia",
+  80: "Crime",
+  99: "Documentário",
+  18: "Drama",
+  10751: "Família",
+  14: "Fantasia",
+  36: "História",
+  27: "Terror",
+  10402: "Música",
+  9648: "Mistério",
+  10749: "Romance",
+  878: "Ficção científica",
+  10770: "Cinema TV",
+  53: "Suspense",
+  10752: "Guerra",
+  37: "Faroeste"
+};
 
-  avaliarFilme(nomeFilme, nota, poster, sinopse) {
-    this.filmesAvaliados[nomeFilme] = { nota, poster, sinopse, data: new Date() };
+// ==========================================
+// AVALIAÇÕES SALVAS NO NAVEGADOR
+// ==========================================
+
+function carregarAvaliacoes() {
+  try {
+    return JSON.parse(localStorage.getItem("avaliacoes_filmes")) || {};
+  } catch {
+    return {};
   }
 }
 
-class BancoUsuarios {
-  constructor() {
-    this.usuarios = JSON.parse(localStorage.getItem('usuarios_filmes')) || [];
-    this.usuarioLogado = JSON.parse(localStorage.getItem('usuarioLogado')) || null;
-    this.tentativasLogin = 1;
-    this.MAX_TENTATIVAS = 3;
+let avaliacoes = carregarAvaliacoes();
+
+function salvarAvaliacoes() {
+  localStorage.setItem("avaliacoes_filmes", JSON.stringify(avaliacoes));
+}
+
+// ==========================================
+// MENU PARA CELULAR
+// ==========================================
+
+const botaoMenu = document.getElementById("menu-toggle");
+const menuPrincipal = document.getElementById("menu-principal");
+
+botaoMenu.addEventListener("click", () => {
+  const aberto = menuPrincipal.classList.toggle("aberto");
+
+  botaoMenu.setAttribute("aria-expanded", aberto);
+  botaoMenu.setAttribute(
+    "aria-label",
+    aberto ? "Fechar menu" : "Abrir menu"
+  );
+
+  botaoMenu.textContent = aberto ? "✕" : "☰";
+});
+
+menuPrincipal.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    menuPrincipal.classList.remove("aberto");
+    botaoMenu.setAttribute("aria-expanded", "false");
+    botaoMenu.setAttribute("aria-label", "Abrir menu");
+    botaoMenu.textContent = "☰";
+  });
+});
+
+// ==========================================
+// FUNÇÕES DE CONSULTA À TMDB
+// ==========================================
+
+async function consultarTMDB(caminho) {
+  if (!apiKey || apiKey === "COLE_SUA_CHAVE_TMDB_AQUI") {
+    throw new Error("Você precisa configurar sua chave da TMDB.");
   }
 
-  salvar() {
-    localStorage.setItem('usuarios_filmes', JSON.stringify(this.usuarios));
-    localStorage.setItem('usuarioLogado', JSON.stringify(this.usuarioLogado));
-    // Atualiza lista geral tbm pra ranking
-    const idx = this.usuarios.findIndex(u => u.apelido === this.usuarioLogado.apelido);
-    if(idx >= 0) this.usuarios[idx] = this.usuarioLogado;
-    localStorage.setItem('usuarios_filmes', JSON.stringify(this.usuarios));
+  const separador = caminho.includes("?") ? "&" : "?";
+
+  const resposta = await fetch(
+    `${enderecoAPI}${caminho}${separador}api_key=${apiKey}&language=pt-BR`
+  );
+
+  if (!resposta.ok) {
+    throw new Error("Não foi possível consultar a TMDB.");
   }
 
-  cadastrar() {
-    const nome = document.getElementById('nome-usuario').value.trim();
-    const apelido = document.getElementById('apelido-usuario').value.trim();
-    const email = document.getElementById('email-usuario').value.trim();
-    const senha = document.getElementById('senha-usuario').value.trim();
+  return await resposta.json();
+}
 
-    let erro = User.validarTexto(nome) || User.validarTexto(apelido);
-    if (erro) return alert(erro);
-    if (this.usuarios.find(u => u.apelido === apelido)) return alert("Este usuário já existe");
-    const novo = new User(nome, apelido, email, senha);
-    this.usuarios.push(novo);
-    this.usuarioLogado = novo;
-    this.salvar();
-    fecharLogin();
-    atualizarTela();
-  }
+// ==========================================
+// CRIAR CARTÕES DE FILMES
+// ==========================================
 
-  login() {
-    const apelido = document.getElementById('apelido-usuario').value.trim();
-    const senha = document.getElementById('senha-usuario').value.trim();
-    const user = this.usuarios.find(u => u.apelido === apelido);
+function criarCardFilme(filme) {
+  const card = document.createElement("article");
+  card.className = "filme-card";
+  card.tabIndex = 0;
+  card.setAttribute("role", "button");
+  card.setAttribute("aria-label", `Ver detalhes de ${filme.title}`);
 
-    if (!user || user.senhaConta!== senha) {
-      alert(`Login errado. Tentativas restantes: ${this.MAX_TENTATIVAS - this.tentativasLogin}`);
-      this.tentativasLogin++;
-      if (this.tentativasLogin > this.MAX_TENTATIVAS) alert("Bloqueado! Recarrega a página");
-      return;
+  const imagem = document.createElement("img");
+
+  imagem.src = filme.poster_path
+    ? enderecoImagens + filme.poster_path
+    : "";
+
+  imagem.alt = filme.poster_path
+    ? `Pôster de ${filme.title}`
+    : `Imagem indisponível para ${filme.title}`;
+
+  imagem.loading = "lazy";
+
+  imagem.onerror = () => {
+    imagem.removeAttribute("src");
+    imagem.alt = "Pôster indisponível";
+  };
+
+  const info = document.createElement("div");
+  info.className = "filme-info";
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = filme.title;
+
+  const ano = document.createElement("p");
+  ano.textContent = filme.release_date
+    ? filme.release_date.substring(0, 4)
+    : "Ano indisponível";
+
+  info.appendChild(titulo);
+  info.appendChild(ano);
+
+  card.appendChild(imagem);
+  card.appendChild(info);
+
+  card.addEventListener("click", () => abrirFilme(filme));
+
+  card.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      abrirFilme(filme);
     }
-    this.usuarioLogado = user;
-    this.tentativasLogin = 1;
-    this.salvar();
-    fecharLogin();
-    atualizarTela();
+  });
+
+  return card;
+}
+
+function mostrarFilmes(elemento, filmes) {
+  elemento.innerHTML = "";
+
+  if (!filmes || filmes.length === 0) {
+    elemento.innerHTML = '<p class="mensagem">Nenhum filme encontrado.</p>';
+    return;
   }
 
-  logout() {
-    this.usuarioLogado = null;
-    localStorage.removeItem('usuarioLogado');
-    atualizarTela();
+  filmes.forEach(filme => {
+    elemento.appendChild(criarCardFilme(filme));
+  });
+}
+
+// ==========================================
+// CARREGAR FILMES INICIAIS
+// ==========================================
+
+async function carregarFilmesIniciais() {
+  const destaque = document.getElementById("filmes-destaque");
+  const populares = document.getElementById("filmes-populares");
+
+  try {
+    const [dadosDestaque, dadosPopulares] = await Promise.all([
+      consultarTMDB("/movie/popular?page=1"),
+      consultarTMDB("/movie/top_rated?page=1")
+    ]);
+
+    mostrarFilmes(destaque, dadosDestaque.results);
+    mostrarFilmes(populares, dadosPopulares.results);
+
+  } catch (erro) {
+    console.error(erro);
+
+    destaque.innerHTML =
+      '<p class="mensagem">Não foi possível carregar os filmes.</p>';
+
+    populares.innerHTML =
+      '<p class="mensagem">Não foi possível carregar os filmes.</p>';
   }
 }
 
-const banco = new BancoUsuarios();
-let filmeAtualDados = null; // guarda dados do filme aberto
+// ==========================================
+// PESQUISAR FILMES
+// ==========================================
 
-// ===================== SUAS FUNÇÕES DO SITE =====================
-function scrollAssistidos(valor) {
-  document.querySelector(".assistidos").scrollBy({ left: valor, behavior: "smooth" });
+const formularioPesquisa = document.getElementById("form-pesquisa");
+
+formularioPesquisa.addEventListener("submit", async event => {
+  event.preventDefault();
+  await pesquisarFilmes();
+});
+
+async function pesquisarFilmes() {
+  const campo = document.getElementById("pesquisa-filme");
+  const secao = document.getElementById("secao-resultados");
+  const resultados = document.getElementById("resultados-pesquisa");
+
+  const pesquisa = campo.value.trim();
+
+  if (!pesquisa) {
+    alert("Digite o nome de um filme.");
+    campo.focus();
+    return;
+  }
+
+  secao.hidden = false;
+  resultados.innerHTML = '<p class="mensagem">Pesquisando filmes...</p>';
+
+  secao.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  try {
+    const dados = await consultarTMDB(
+      `/search/movie?query=${encodeURIComponent(pesquisa)}&include_adult=false&page=1`
+    );
+
+    mostrarFilmes(resultados, dados.results);
+
+  } catch (erro) {
+    console.error(erro);
+    resultados.innerHTML =
+      '<p class="mensagem">Erro ao pesquisar. Confira sua conexão e a chave da TMDB.</p>';
+  }
 }
 
-function abrir(nomeFilme) {
-  if (!banco.usuarioLogado) return abrirLogin();
+// ==========================================
+// ABRIR DETALHES DO FILME
+// ==========================================
 
-  fetch(`https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${nomeFilme}&language=pt-BR`)
-   .then(res => res.json())
-   .then(dados => {
-      const filme = dados.results[0];
-      if (!filme) return alert("Filme não achado na API");
+async function abrirFilme(filme) {
+  filmeAtualDados = filme;
 
-      filmeAtualDados = filme;
-      document.getElementById('modal').style.display = 'flex';
-      document.getElementById('tituloFilme').innerText = filme.title;
-      document.getElementById('imgFilme').src = "https://image.tmdb.org/t/p/w500" + filme.poster_path;
+  const modal = document.getElementById("modal");
+  const imagem = document.getElementById("imgFilme");
+  const titulo = document.getElementById("tituloFilme");
+  const ano = document.getElementById("anoFilme");
+  const sinopse = document.getElementById("sinopseFilme");
 
-      // Mostra quem já avaliou
-      let html = `<p>${filme.overview}</p><br>`;
+  titulo.textContent = filme.title;
+  ano.textContent = filme.release_date
+    ? `Lançamento: ${filme.release_date.substring(0, 4)}`
+    : "Data de lançamento indisponível";
 
-      let todasAvaliacoes = [];
-      banco.usuarios.forEach(u => {
-        if (u.filmesAvaliados[filme.title]) {
-          todasAvaliacoes.push({ apelido: u.apelido, nota: u.filmesAvaliados[filme.title].nota });
-        }
-      });
+  sinopse.textContent = filme.overview || "Sinopse indisponível.";
 
-      if (todasAvaliacoes.length > 0) {
-        const media = todasAvaliacoes.reduce((a,b)=>a+b.nota,0) / todasAvaliacoes.length;
-        html += `<b>⭐ Média da galera: ${media.toFixed(1)} (${todasAvaliacoes.length} votos)</b><br>`;
-        html += todasAvaliacoes.map(a => `${a.apelido}: ${'⭐'.repeat(a.nota)}`).join('<br>');
-      } else {
-        html += "Ninguém avaliou ainda. Seja o primeiro!";
-      }
-      document.getElementById('sinopseFilme').innerHTML = html;
-    });
+  imagem.src = filme.poster_path
+    ? enderecoImagens + filme.poster_path
+    : "";
+
+  imagem.alt = `Pôster de ${filme.title}`;
+
+  atualizarNotaAtual(filme.id);
+
+  modal.classList.add("aberto");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+
+  document.getElementById("fechar-modal").focus();
+
+  // Busca informações completas do filme, incluindo gêneros.
+  try {
+    const detalhes = await consultarTMDB(`/movie/${filme.id}`);
+
+    if (filmeAtualDados && filmeAtualDados.id === filme.id) {
+      filmeAtualDados = {
+        ...filme,
+        ...detalhes
+      };
+    }
+  } catch (erro) {
+    console.error("Não foi possível carregar os detalhes:", erro);
+  }
 }
+
+// ==========================================
+// FECHAR MODAL
+// ==========================================
+
+function fecharModal() {
+  const modal = document.getElementById("modal");
+
+  modal.classList.remove("aberto");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+
+  filmeAtualDados = null;
+}
+
+document.getElementById("fechar-modal").addEventListener("click", fecharModal);
+
+// Fecha ao clicar fora da caixa
+document.getElementById("modal").addEventListener("click", event => {
+  if (event.target.id === "modal") {
+    fecharModal();
+  }
+});
+
+// Fecha com ESC
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    fecharModal();
+  }
+});
+
+// ==========================================
+// AVALIAR FILMES
+// ==========================================
+
+document.querySelectorAll(".botoes-nota button").forEach(botao => {
+  botao.addEventListener("click", () => {
+    const nota = Number(botao.dataset.nota);
+    darNota(nota);
+  });
+});
 
 function darNota(nota) {
-  if (!banco.usuarioLogado ||!filmeAtualDados) return;
+  if (!filmeAtualDados) return;
 
-  const titulo = filmeAtualDados.title;
-  const poster = "https://image.tmdb.org/t/p/w500" + filmeAtualDados.poster_path;
+  const filme = filmeAtualDados;
 
-  banco.usuarioLogado.avaliarFilme(titulo, nota, poster, filmeAtualDados.overview);
-  banco.salvar();
+  avaliacoes[filme.id] = {
+    id: filme.id,
+    titulo: filme.title,
+    nota: nota,
+    poster_path: filme.poster_path,
+    release_date: filme.release_date,
+    overview: filme.overview,
+    genre_ids: filme.genre_ids || [],
+    genres: filme.genres || []
+  };
 
-  alert(`${banco.usuarioLogado.apelido} deu ${nota} estrelas pra ${titulo}!`);
-  abrir(titulo); // atualiza modal
-  mostrarBanco(); // atualiza ranking
+  salvarAvaliacoes();
+
+  atualizarNotaAtual(filme.id);
+  atualizarRanking();
+  carregarRecomendacoes();
+
+  const texto = document.getElementById("nota-atual");
+  texto.textContent = `Você avaliou este filme com ${nota} estrela(s)!`;
 }
 
-function fecharModal() { document.getElementById("modal").style.display = "none"; }
-function abrirLogin() { document.getElementById('modal-login').style.display = 'flex'; }
-function fecharLogin() { document.getElementById('modal-login').style.display = 'none'; }
+function atualizarNotaAtual(id) {
+  const avaliacao = avaliacoes[id];
+  const texto = document.getElementById("nota-atual");
+  const botaoRemover = document.getElementById("remover-avaliacao");
 
-function atualizarTela() {
-  const span = document.getElementById('usuario-logado');
-  const btnSair = document.getElementById('btn-sair');
-  if (banco.usuarioLogado) {
-    span.innerText = `Logado: ${banco.usuarioLogado.apelido} ☯`;
-    btnSair.style.display = 'inline';
+  if (avaliacao) {
+    texto.textContent = `Sua nota: ${"⭐".repeat(avaliacao.nota)}`;
+    botaoRemover.hidden = false;
   } else {
-    span.innerText = 'Ninguém logado';
-    btnSair.style.display = 'none';
+    texto.textContent = "Você ainda não avaliou este filme.";
+    botaoRemover.hidden = true;
   }
-  mostrarBanco();
 }
 
-function mostrarBanco() {
-  const div = document.getElementById('ranking');
-  if (!div) return;
-  div.innerHTML = '';
+// ==========================================
+// REMOVER AVALIAÇÃO
+// ==========================================
 
-  let todosFilmes = {};
-  banco.usuarios.forEach(u => {
-    Object.entries(u.filmesAvaliados).forEach(([titulo, dados]) => {
-      if (!todosFilmes[titulo]) todosFilmes[titulo] = {...dados, titulo, avaliacoes: [] };
-      todosFilmes[titulo].avaliacoes.push({ apelido: u.apelido, nota: dados.nota });
+document.getElementById("remover-avaliacao").addEventListener("click", () => {
+  if (!filmeAtualDados) return;
+
+  const id = filmeAtualDados.id;
+
+  delete avaliacoes[id];
+
+  salvarAvaliacoes();
+  atualizarRanking();
+  carregarRecomendacoes();
+  atualizarNotaAtual(id);
+});
+
+// ==========================================
+// RANKING
+// ==========================================
+
+function atualizarRanking() {
+  const ranking = document.getElementById("ranking");
+
+  const lista = Object.values(avaliacoes);
+
+  lista.sort((a, b) => {
+    return b.nota - a.nota || a.titulo.localeCompare(b.titulo);
+  });
+
+  ranking.innerHTML = "";
+
+  if (lista.length === 0) {
+    ranking.innerHTML =
+      '<p class="mensagem">Você ainda não avaliou nenhum filme.</p>';
+    return;
+  }
+
+  lista.forEach((filme, indice) => {
+    const card = criarCardFilme(filme);
+
+    const info = card.querySelector(".filme-info");
+    const posicao = document.createElement("p");
+
+    posicao.textContent = `#${indice + 1} • ${"⭐".repeat(filme.nota)}`;
+
+    info.appendChild(posicao);
+    ranking.appendChild(card);
+  });
+}
+
+// ==========================================
+// RECOMENDAÇÕES PERSONALIZADAS
+// ==========================================
+
+async function carregarRecomendacoes() {
+  const area = document.getElementById("recomendacoes");
+  const texto = document.getElementById("texto-recomendacoes");
+
+  const listaAvaliacoes = Object.values(avaliacoes);
+
+  if (listaAvaliacoes.length === 0) {
+    texto.textContent =
+      "Avalie alguns filmes para receber recomendações baseadas no seu gosto.";
+
+    try {
+      const dados = await consultarTMDB("/movie/popular?page=2");
+      mostrarFilmes(area, dados.results.slice(0, 10));
+    } catch (erro) {
+      console.error(erro);
+      area.innerHTML =
+        '<p class="mensagem">Não foi possível carregar sugestões.</p>';
+    }
+
+    return;
+  }
+
+  // Calcula a preferência por gênero usando as notas.
+  const pontuacaoGeneros = {};
+
+  listaAvaliacoes.forEach(filme => {
+    const ids = filme.genres && filme.genres.length
+      ? filme.genres.map(g => g.id)
+      : (filme.genre_ids || []);
+
+    ids.forEach(id => {
+      pontuacaoGeneros[id] = (pontuacaoGeneros[id] || 0) + filme.nota;
     });
   });
 
-  Object.values(todosFilmes)
-  .sort((a,b) => {
-      const mediaA = a.avaliacoes.reduce((s,v)=>s+v.nota,0)/a.avaliacoes.length;
-      const mediaB = b.avaliacoes.reduce((s,v)=>s+v.nota,0)/b.avaliacoes.length;
-      return mediaB - mediaA;
-    })
-  .forEach(f => {
-      const media = f.avaliacoes.reduce((s,v)=>s+v.nota,0)/f.avaliacoes.length;
-      const ehMeu = banco.usuarioLogado && banco.usuarioLogado.filmesAvaliados[f.titulo];
+  const generosOrdenados = Object.entries(pontuacaoGeneros)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(item => item[0]);
 
-      div.innerHTML += `
-        <div style="width:140px; text-align:center; position:relative">
-          <img src="${f.poster}" style="width:100%; border-radius:8px">
-          <b>${f.titulo}</b><br>${media.toFixed(1)} ⭐ (${f.avaliacoes.length})
-          ${ehMeu? `
-            <br>
-            <button onclick="editarAvaliacao('${f.titulo}')" style="font-size:11px">✏️ Editar</button>
-            <button onclick="removerAvaliacao('${f.titulo}')" style="font-size:11px">🗑️ Remover</button>
-          ` : ''}
-        </div>`;
-    });
-}
+  if (generosOrdenados.length === 0) {
+    texto.textContent =
+      "Avalie mais filmes para descobrirmos seus gêneros favoritos.";
 
-atualizarTela();
-// Fecha qualquer modal com ESC (igual o X)
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    fecharModal();
-    fecharLogin();
+    return;
   }
-}); // Fecha clicando fora da caixinha
-window.addEventListener('click', (e) => {
-  if (e.target.id === 'modal') fecharModal();
-  if (e.target.id === 'modal-login') fecharLogin();
-});
-function removerAvaliacao(titulo) {
-  if (!banco.usuarioLogado) return;
-  if (!confirm(`Remover ${titulo} da sua lista?`)) return;
 
-  delete banco.usuarioLogado.filmesAvaliados[titulo];
-  banco.salvar();
-  mostrarBanco();
-  fecharModal();
+  const nomesGeneros = generosOrdenados
+    .map(id => generosFilmes[id])
+    .filter(Boolean);
+
+  texto.textContent =
+    `Com base nas suas avaliações, encontramos filmes de: ${nomesGeneros.join(", ")}.`;
+
+  area.innerHTML = '<p class="mensagem">Buscando recomendações...</p>';
+
+  try {
+    const consultaGeneros = generosOrdenados.join("|");
+
+    const dados = await consultarTMDB(
+      `/discover/movie?with_genres=${consultaGeneros}&sort_by=vote_average.desc&vote_count.gte=100&page=1`
+    );
+
+    const idsAvaliados = new Set(
+      listaAvaliacoes.map(filme => Number(filme.id))
+    );
+
+    const recomendados = dados.results
+      .filter(filme => !idsAvaliados.has(Number(filme.id)))
+      .slice(0, 12);
+
+    mostrarFilmes(area, recomendados);
+
+  } catch (erro) {
+    console.error(erro);
+    area.innerHTML =
+      '<p class="mensagem">Não foi possível carregar recomendações.</p>';
+  }
 }
 
-function editarAvaliacao(titulo) {
-  const nova = prompt(`Nova nota para ${titulo} (1 a 3):`);
-  if (!nova) return;
-  const nota = parseInt(nova);
-  if (nota < 1 || nota > 3) return alert("Só vale 1, 2 ou 3");
+// ==========================================
+// INICIALIZAÇÃO DO SITE
+// ==========================================
 
-  // só troca a nota, mantem poster e sinopse
-  banco.usuarioLogado.filmesAvaliados[titulo].nota = nota;
-  banco.salvar();
-  mostrarBanco();
-  abrir(titulo); // reabre pra atualizar
-}
-// se já avaliei, mostra opção de remover/editar no modal também
-if (banco.usuarioLogado && banco.usuarioLogado.filmesAvaliados[filme.title]) {
-  html += `<br><br>
-    <button onclick="editarAvaliacao('${filme.title}')">✏️ Mudar nota</button>
-    <button onclick="removerAvaliacao('${filme.title}')">🗑️ Remover avaliação</button>
-  `;
-}
+carregarFilmesIniciais();
+atualizarRanking();
+carregarRecomendacoes();
