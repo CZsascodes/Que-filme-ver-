@@ -1,104 +1,140 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <title>Que filme ver?☯</title>
-  <link rel="stylesheet" href="style.css">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Descubra, pesquise e avalie filmes no Que filme ver?">
+  <title>Que filme ver? ☯</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    </div>
+  <header class="cabecalho">
+    <a class="logo" href="index.html">Que filme ver? <span>☯</span></a>
 
-    <nav>
-        <a href="index.html">Início</a>
-        <a href="#melhores">mais avaliados</a>
-        <a href="#assistidos">famosos</a>
-        <a href="quem-somos.html">Quem Somos</a>
+    <button
+      class="menu-toggle"
+      id="menu-toggle"
+      aria-label="Abrir menu"
+      aria-expanded="false"
+      aria-controls="menu-principal"
+    >
+      ☰
+    </button>
+
+    <nav id="menu-principal" class="menu-principal">
+      <a href="index.html">Início</a>
+      <a href="quem-somos.html">Quem Somos</a>
     </nav>
+  </header>
 
-</header>
-  
-  <main>  
-    <section class="categoria">
-      <h3>mais avaliados</h3>
-    <div class="carrossel-container">
-  <div class="filmes">
-    <img src="inatividade-paranormal.jpg">
-    <img src="bastardos-inglorius.jpg">
-    <img src="inatividade-paranormal2.jpg">
-    <img src="todo-mundo-em-panico.jpg">
-    <img src="projetoX.jpg">
-    <img src="movie43.jpg">
-    <img src="superbad.jpg">
-  </div>
-</div>
+  <main>
+    <section class="pesquisa-area" aria-label="Pesquisar filmes">
+      <h1>Encontre seu próximo filme</h1>
+      <p>Pesquise, descubra e avalie seus filmes favoritos.</p>
+
+      <form id="form-pesquisa" class="pesquisa-form">
+        <label class="visually-hidden" for="pesquisa-filme">
+          Nome do filme
+        </label>
+
+        <input
+          type="search"
+          id="pesquisa-filme"
+          placeholder="Digite o nome de um filme..."
+          autocomplete="off"
+        >
+
+        <button type="submit">Pesquisar</button>
+      </form>
+    </section>
+
+    <section id="secao-resultados" class="categoria" hidden>
+      <h2>Resultados da pesquisa</h2>
+      <div id="resultados-pesquisa" class="grade-filmes"></div>
     </section>
 
     <section class="categoria">
-      <h3>famosos</h3>
-      <div class="carrossel-container">
-        <button class="seta esquerda" onclick="scrollAssistidos(-300)">&#10094;</button>
-        <div class="filmes assistidos">
-          <img src="anjos-da-lei.jpg" onclick="abrir('anjos-da-lei')">
-          <img src="bastardos-inglorius.jpg" onclick="abrir('bastardos inglorios')">
-          <img src="como-sobreviver-a-um-filme-ruim.jpg" onclick="abrir('Como sobreviver a um ataque zumbi')">
-          <img src="donos-da-rua.jpg" onclick="abrir('donos-da-rua')">
-          <img src="inatividade-paranormal.jpg" onclick="abrir('inatividade-paranormal')">
-          <img src="inatividade-paranormal2.jpg" onclick="abrir('inatividade-paranormal2')">
-          <img src="bons-fudidos.webp" onclick="abrir('bons meninos')">
-          <img src="corações-de-ferro.webp" onclick="abrir('corações-de-ferro')">
-          <img src="movie43.jpg" onclick="abrir('Movie 43')">
-          <img src="norbit.jpg" onclick="abrir('norbit')">
-          <img src="projetoX.jpg" onclick="abrir('projetoX')">
-          <img src="se-beber-não-case.jpg" onclick="abrir('se beber não case')">
-          <img src="superbad.jpg" onclick="abrir('Superbad')">
-          <img src="todo-mundo-em-panico.jpg" onclick="abrir('todo-mundo-em-panico')">
-        </div>
-        <button class="seta direita" onclick="scrollAssistidos(300)">&#10095;</button>
+      <h2>🔥 Filmes em destaque</h2>
+      <div id="filmes-destaque" class="carrossel-filmes">
+        <p class="mensagem">Carregando filmes...</p>
       </div>
     </section>
 
     <section class="categoria">
-      <h3>🏆 Ranking da Galera </h3>
-      <div class="carrossel-container">
-  <div id="ranking" class="filmes" style="display:flex; gap:15px; flex-wrap:wrap"></div>
-</div>
-      
+      <h2>⭐ Mais bem avaliados</h2>
+      <div id="filmes-populares" class="carrossel-filmes">
+        <p class="mensagem">Carregando filmes...</p>
+      </div>
+    </section>
+
+    <section class="categoria">
+      <h2>🎯 Recomendados para você</h2>
+      <p class="descricao-secao" id="texto-recomendacoes">
+        Avalie alguns filmes para receber recomendações baseadas no seu gosto.
+      </p>
+      <div id="recomendacoes" class="carrossel-filmes">
+        <p class="mensagem">Carregando recomendações...</p>
+      </div>
+    </section>
+
+    <section class="categoria">
+      <h2>🏆 Ranking da Galera</h2>
+      <p class="descricao-secao">
+        Filmes avaliados neste navegador, organizados pela média das notas.
+      </p>
+      <div id="ranking" class="grade-filmes">
+        <p class="mensagem">Você ainda não avaliou nenhum filme.</p>
+      </div>
     </section>
   </main>
 
-  <!-- MODAL FILME -->
-  <div id="modal" class="modal">
+  <div
+    id="modal"
+    class="modal"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloFilme"
+  >
     <div class="modal-content">
-      <span class="close" onclick="fecharModal()">&times;</span>
-      <img id="imgFilme" class="modal-img">
+      <button
+        type="button"
+        class="close"
+        id="fechar-modal"
+        aria-label="Fechar janela"
+      >&times;</button>
+
+      <img id="imgFilme" class="modal-img" src="" alt="Pôster do filme">
+
       <div class="modal-texto">
         <h2 id="tituloFilme"></h2>
+        <p id="anoFilme" class="ano-filme"></p>
         <p id="sinopseFilme"></p>
-        <button onclick="darNota(1)">⭐</button>
-        <button onclick="darNota(2)">⭐⭐</button>
-        <button onclick="darNota(3)">⭐⭐⭐</button>
+
+        <div class="avaliacao-area">
+          <h3>Sua avaliação</h3>
+          <p id="nota-atual">Você ainda não avaliou este filme.</p>
+
+          <div class="botoes-nota">
+            <button type="button" data-nota="1" aria-label="Avaliar com uma estrela">⭐</button>
+            <button type="button" data-nota="2" aria-label="Avaliar com duas estrelas">⭐⭐</button>
+            <button type="button" data-nota="3" aria-label="Avaliar com três estrelas">⭐⭐⭐</button>
+          </div>
+
+          <button type="button" id="remover-avaliacao" class="botao-remover" hidden>
+            Remover minha avaliação
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- MODAL LOGIN - VERSÃO NOVA COM BANCO -->
-  <div id="modal-login" class="modal">
-    <div class="modal-content">
-      <span class="close" onclick="fecharLogin()">&times;</span>
-      <h2>Entrar / Cadastrar</h2>
-      <input type="text" id="nome-usuario" placeholder="Nome real">
-      <input type="text" id="apelido-usuario" placeholder="Apelido">
-      <input type="email" id="email-usuario" placeholder="Email">
-      <input type="password" id="senha-usuario" placeholder="Senha">
-      <div style="margin-top:10px">
-        <button onclick="banco.login()">Entrar</button>
-        <button onclick="banco.cadastrar()">Criar conta</button>
-      </div>
-    </div>
-  </div>
+  <footer>
+    <p>Que filme ver? ☯ — Descubra, assista e avalie.</p>
+  </footer>
 
-  <script src="funcionallidades.js"></script>
+  <script src="funcionalidades.js"></script>
 </body>
 </html>
